@@ -15,14 +15,10 @@ body{
 .card{
  width:100%;max-width:390px;overflow:hidden;
  border:1px solid #8060ba;border-radius:22px;
- background:#11101c;
- box-shadow:0 0 35px #7950bb66
+ background:#11101c;box-shadow:0 0 35px #7950bb66
 }
 .banner{height:310px;position:relative}
-.banner img{
- width:100%;height:100%;object-fit:cover;
- object-position:center
-}
+.banner img{width:100%;height:100%;object-fit:cover;object-position:center}
 .banner:after{
  content:"";position:absolute;inset:0;
  background:linear-gradient(transparent 55%,#11101c)
@@ -45,6 +41,31 @@ button{
  background:linear-gradient(90deg,#7045b8,#a274e7);
  color:white;font-weight:bold
 }
+.live{
+ margin-top:22px;padding:16px;
+ border:1px solid #493b69;border-radius:15px;
+ background:linear-gradient(145deg,#211a32,#151321);
+ text-align:left
+}
+.live-head{display:flex;justify-content:space-between;align-items:center}
+.live-title{font-size:13px;font-weight:bold;letter-spacing:2px;color:#d6baff}
+.live-dot{font-size:10px;color:#78e6a6}
+.member{display:flex;align-items:center;gap:13px;margin-top:17px}
+.avatar{
+ width:58px;height:58px;border-radius:50%;
+ object-fit:cover;border:2px solid #a274e7;
+ background:#39304d;flex-shrink:0
+}
+.avatar-fallback{
+ display:grid;place-items:center;font-size:20px;font-weight:bold;color:#e0caff
+}
+.member-name{font-size:15px;font-weight:bold;overflow-wrap:anywhere}
+.event{font-size:12px;margin-top:6px;color:#aaa}
+.join{color:#78e6a6;font-weight:bold}
+.left{color:#ff9baf;font-weight:bold}
+.group{font-size:12px;color:#c6a4ff;margin-top:13px}
+.time{font-size:11px;color:#888;margin-top:6px}
+.waiting{font-size:12px;color:#999;margin-top:16px;text-align:center}
 footer{color:#888;font-size:11px;margin-top:22px}
 </style>
 </head>
@@ -61,11 +82,113 @@ footer{color:#888;font-size:11px;margin-top:22px}
   <div class="info"><span>Platform</span><b>WhatsApp</b></div>
   <div class="info"><span>System</span><b>NEXUS BOT</b></div>
   <div class="info"><span>Status</span><b class="status">● ONLINE</b></div>
+
+  <section class="live">
+   <div class="live-head">
+    <span class="live-title">✦ LIVE ACTIVITY</span>
+    <span class="live-dot">● LIVE</span>
+   </div>
+   <div id="activity">
+    <div class="waiting">Menunggu aktivitas terbaru...</div>
+   </div>
+  </section>
+
   <button onclick="this.textContent='WELCOME TO NEXUS!'">
    ENTER COMMUNITY
   </button>
   <footer>Powered by NEXUS BOT • KAMEZUKASHI</footer>
  </div>
 </main>
+
+<script>
+const SUPABASE_URL = 'https://nrsqjfmczvmjpuecrpdh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_PMR71kbFliaPefTcJNrI_w_W5FCBKNf';
+
+const activity = document.getElementById('activity');
+
+function escapeHTML(value){
+ return String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[char]));
+}
+
+function initials(name){
+ return String(name || '?').trim().split(/\s+/)
+  .slice(0,2).map(part => part[0] || '').join('').toUpperCase();
+}
+
+function renderActivity(event){
+ if(!event){
+  activity.innerHTML='<div class="waiting">Belum ada aktivitas terbaru.</div>';
+  return;
+ }
+
+ const isJoin = event.action === 'add';
+ const actionText = isJoin ? 'JOINED THE GROUP' : 'LEFT THE GROUP';
+ const actionClass = isJoin ? 'join' : 'left';
+ const name = escapeHTML(event.member_name || 'Unknown member');
+ const group = escapeHTML(event.group_name || 'Unknown group');
+ const avatar = event.avatar_data;
+
+ const avatarHTML = avatar
+  ? `<img class="avatar" src="${escapeHTML(avatar)}" alt="Foto anggota" onerror="this.outerHTML='<div class=&quot;avatar avatar-fallback&quot;>${escapeHTML(initials(event.member_name))}</div>'">`
+  : `<div class="avatar avatar-fallback">${escapeHTML(initials(event.member_name))}</div>`;
+
+ const date = event.updated_at ? new Date(event.updated_at) : null;
+ const time = date && !isNaN(date)
+  ? date.toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})
+  : 'Waktu tidak tersedia';
+
+ activity.innerHTML = `
+  <div class="member">
+   ${avatarHTML}
+   <div>
+    <div class="member-name">${name}</div>
+    <div class="event"><span class="${actionClass}">${actionText}</span></div>
+   </div>
+  </div>
+  <div class="group">▣ ${group}</div>
+  <div class="time">${escapeHTML(time)}</div>
+ `;
+}
+
+async function loadActivity(){
+ try{
+  const response = await fetch(
+   `${SUPABASE_URL}/rest/v1/live_activity?select=action,member_name,group_name,updated_at,avatar_data,group_id&id=eq.1&limit=1`,
+   {
+    headers:{
+     apikey:SUPABASE_KEY,
+     Authorization:`Bearer ${SUPABASE_KEY}`
+    },
+    cache:'no-store'
+   }
+  );
+
+  if(!response.ok) throw new Error('HTTP '+response.status);
+
+  const rows = await response.json();
+  const event = rows[0];
+
+  const allowed = [
+   '120363432090068206@g.us',
+   '120363433612999566@g.us'
+  ];
+
+  if(!event || !allowed.includes(event.group_id)){
+   renderActivity(null);
+   return;
+  }
+
+  renderActivity(event);
+ }catch(error){
+  console.error('[NEXUS LIVE]',error);
+  activity.innerHTML='<div class="waiting">Aktivitas belum dapat dimuat.</div>';
+ }
+}
+
+loadActivity();
+setInterval(loadActivity,5000);
+</script>
 </body>
 </html>

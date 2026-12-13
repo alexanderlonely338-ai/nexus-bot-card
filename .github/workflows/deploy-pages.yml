@@ -5,7 +5,8 @@ on:
     branches:
       - main
     paths:
-      - 'web-card/**'
+      - 'web-card/index.html'
+      - 'web-card/banner.jpg'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
@@ -24,6 +25,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,10 +33,16 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      - name: Prepare website
+        run: |
+          mkdir -p _site
+          cp web-card/index.html _site/
+          cp web-card/banner.jpg _site/
+
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: web-card/
+          path: _site/
 
       - name: Deploy
         id: deployment
