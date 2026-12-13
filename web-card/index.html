@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS BOT</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:20px;
+ display:grid;place-items:center;
+ background:radial-gradient(circle at top,#292044,#080914 70%);
+ color:white;font-family:Arial,sans-serif
+}
+.card{
+ width:100%;max-width:390px;overflow:hidden;
+ border:1px solid #8060ba;border-radius:22px;
+ background:#11101c;
+ box-shadow:0 0 35px #7950bb66
+}
+.banner{height:310px;position:relative}
+.banner img{
+ width:100%;height:100%;object-fit:cover;
+ object-position:center
+}
+.banner:after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(transparent 55%,#11101c)
+}
+.content{padding:20px 22px 25px;text-align:center;margin-top:-15px;position:relative}
+.logo{color:#c6a4ff;letter-spacing:5px;font-size:12px}
+h1{font-size:27px;margin:12px 0 5px}
+h1 span{color:#c49aff}
+.sub{color:#aaa;font-size:13px}
+.line{height:1px;background:#493b69;margin:20px 0}
+.info{
+ display:flex;justify-content:space-between;
+ padding:12px;background:#ffffff09;
+ border-radius:10px;margin:8px 0;font-size:13px
+}
+.status{color:#78e6a6}
+button{
+ width:100%;padding:13px;margin-top:17px;
+ border:0;border-radius:10px;
+ background:linear-gradient(90deg,#7045b8,#a274e7);
+ color:white;font-weight:bold
+}
+footer{color:#888;font-size:11px;margin-top:22px}
+</style>
+</head>
+<body>
+<main class="card">
+ <div class="banner">
+  <img src="banner.jpg" alt="NEXUS Anime Banner">
+ </div>
+ <div class="content">
+  <div class="logo">✦ N E X U S ✦</div>
+  <h1>WELCOME <span>MEMBER</span></h1>
+  <p class="sub">Welcome to NEXUS COMMUNITY</p>
+  <div class="line"></div>
+  <div class="info"><span>Platform</span><b>WhatsApp</b></div>
+  <div class="info"><span>System</span><b>NEXUS BOT</b></div>
+  <div class="info"><span>Status</span><b class="status">● ONLINE</b></div>
+  <button onclick="this.textContent='WELCOME TO NEXUS!'">
+   ENTER COMMUNITY
+  </button>
+  <footer>Powered by NEXUS BOT • KAMEZUKASHI</footer>
+ </div>
+</main>
+</body>
+</html>
